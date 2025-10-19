@@ -1,0 +1,685 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Azteca Tours: Propuesta de Solución Tecnológica</title>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <!-- Chosen Palette: Corporate Neutral -->
+    <!-- Application Structure Plan: Se diseñó una estructura temática y fluida. El flujo es: 1) Encabezado de impacto. 2) Introducción formal del problema. 3) Resumen visual (gráfico Costo vs. Control). 4) El núcleo: un "Explorador de Soluciones" interactivo. 5) Un resumen del stack tecnológico. 6) Conclusión y llamado a la acción. 7) Referencias. Esta estructura transforma un reporte denso en una narrativa guiada y atractiva. -->
+    <!-- Visualization & Content Choices: La información principal del reporte (la tabla) se transformó en un explorador interactivo (HTML/CSS/JS) donde al hacer clic en un "Desafío" se actualiza dinámicamente el contenido de la "Solución". Se añadió un gráfico de barras conceptual (Chart.js) para visualizar el argumento central del reporte: "Costo vs. Control". -->
+    <!-- CONFIRMATION: NO SVG graphics used. NO Mermaid JS used. -->
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Noto+Sans:wght@400;700&display=swap');
+
+        :root {
+            --color-guinda: #9F2241;
+            --color-dorado: #BC955C;
+            --color-verde-oscuro: #235B4E;
+            --color-texto-principal: #333333;
+            --color-texto-secundario: #98989A;
+            --color-fondo: #FFFFFF;
+            --color-fondo-suave: #F9F7F5;
+        }
+
+        body {
+            font-family: 'Noto Sans', sans-serif;
+            background-color: var(--color-fondo-suave);
+            color: var(--color-texto-principal);
+            margin: 0;
+        }
+        
+        .container {
+            max-width: 1100px;
+            margin: 0 auto;
+            padding: 0 20px;
+        }
+
+        h1, h2, h3, h4 {
+            font-family: 'Patria', 'Georgia', serif;
+            color: var(--color-guinda);
+        }
+
+        .academic-header {
+            background-color: var(--color-guinda);
+            color: var(--color-fondo);
+            padding: 40px 20px;
+            text-align: center;
+        }
+        .academic-header h1 {
+            font-size: 1.8rem;
+            color: var(--color-fondo);
+            border-bottom: 1px solid var(--color-dorado);
+            display: inline-block;
+            padding-bottom: 10px;
+            margin: 0 0 20px 0;
+        }
+        .academic-details p {
+            margin: 6px 0;
+            font-size: 1.1rem;
+        }
+        .academic-details p strong {
+            color: var(--color-dorado);
+            font-weight: normal;
+        }
+
+        main {
+            padding: 40px 0;
+        }
+        
+        .card {
+            background-color: var(--color-fondo);
+            border-radius: 8px;
+            box-shadow: 0 5px 20px rgba(0,0,0,0.07);
+            margin-bottom: 40px;
+            overflow: hidden;
+        }
+        .card-header {
+            padding: 20px 30px;
+            background-color: var(--color-verde-oscuro);
+            border-radius: 8px 8px 0 0;
+        }
+        .card-header h2 {
+            margin: 0;
+            font-size: 1.6rem;
+            color: var(--color-fondo);
+        }
+        .card-body {
+            padding: 30px 40px;
+            font-size: 1.1rem;
+            line-height: 1.8;
+        }
+        .card-body p {
+             margin-top: 0;
+             margin-bottom: 1.5em;
+        }
+        .card-body p:last-child {
+            margin-bottom: 0;
+        }
+        
+        .transition-text {
+            text-align: center;
+            color: var(--color-texto-secundario);
+            font-style: italic;
+            max-width: 700px;
+            margin: -20px auto 40px auto;
+        }
+
+
+        .solutions-explorer-container {
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+        @media (min-width: 768px) {
+            .solutions-explorer-container {
+                flex-direction: row;
+                gap: 40px;
+            }
+        }
+        
+        #challenges-nav {
+            flex-shrink: 0;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+         @media (min-width: 768px) {
+             #challenges-nav {
+                width: 33.33%;
+             }
+         }
+         
+        .category-heading {
+            margin-top: 20px;
+            margin-bottom: 10px;
+            padding-left: 5px;
+            font-size: 1.2rem;
+            color: var(--color-verde-oscuro);
+            border-bottom: 2px solid var(--color-dorado);
+            padding-bottom: 5px;
+        }
+        .category-heading:first-child {
+            margin-top: 0;
+        }
+
+        #challenges-nav button {
+            width: 100%;
+            text-align: left;
+            padding: 15px 20px;
+            border-radius: 6px;
+            background-color: var(--color-fondo-suave);
+            border: 1px solid #e0e0e0;
+            cursor: pointer;
+            font-family: 'Noto Sans', sans-serif;
+            font-size: 1rem;
+            transition: all 0.2s ease-in-out;
+        }
+        
+        #challenges-nav button:hover {
+            background-color: #e0e0e0;
+            border-color: var(--color-dorado);
+        }
+
+        #challenges-nav .active-tab {
+            background-color: var(--color-guinda);
+            color: white;
+            border-color: var(--color-guinda);
+        }
+        
+        #solution-display {
+            flex-grow: 1;
+            background-color: var(--color-fondo-suave);
+            padding: 30px;
+            border-radius: 6px;
+            border: 1px solid #e0e0e0;
+            min-height: 300px;
+        }
+        .solution-fade-in {
+            animation: fadeIn 0.4s ease-in-out;
+        }
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(10px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        #solution-display h3 {
+             margin-top: 0;
+             font-size: 1.4rem;
+        }
+        #solution-display h4 {
+             font-size: 1.1rem;
+             margin-bottom: 5px;
+             color: var(--color-texto-principal);
+             border-left: 3px solid var(--color-dorado);
+             padding-left: 10px;
+        }
+         #solution-display p {
+            color: var(--color-texto-secundario);
+            font-size: 1rem;
+         }
+
+
+        .chart-container {
+            position: relative;
+            height: 350px;
+            width: 100%;
+            max-width: 600px;
+            margin: 20px auto 0 auto;
+        }
+
+        .tech-stack-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+            text-align: center;
+        }
+        .tech-stack-item {
+            background: var(--color-fondo-suave);
+            padding: 20px;
+            border-radius: 6px;
+            border: 1px solid #eee;
+            transition: transform 0.2s ease-in-out, box-shadow 0.2s ease-in-out;
+        }
+        .tech-stack-item:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 20px rgba(0,0,0,0.08);
+        }
+         .tech-stack-item h3 {
+             margin: 10px 0 5px 0;
+             font-size: 1.2rem;
+         }
+         .tech-stack-item p {
+            font-size: 0.9rem;
+            color: var(--color-texto-secundario);
+            margin: 0;
+         }
+        .tech-stack-solution {
+            font-size: 0.8rem !important;
+            font-weight: bold;
+            color: var(--color-verde-oscuro) !important;
+            margin-top: 8px !important;
+        }
+
+        .references-list li {
+            margin-bottom: 10px;
+            padding-left: 20px;
+            text-indent: -20px;
+            font-size: 1rem;
+        }
+        .references-list li:last-child {
+            margin-bottom: 0;
+        }
+        .references-list a {
+            color: var(--color-guinda);
+            text-decoration: none;
+        }
+        .references-list a:hover {
+            text-decoration: underline;
+        }
+
+
+        footer {
+            background-color: var(--color-guinda);
+            color: var(--color-fondo);
+            text-align: center;
+            padding: 40px 20px;
+            margin-top: 40px;
+        }
+        footer h2 {
+            color: var(--color-fondo);
+            font-size: 1.5rem;
+            margin: 0 0 10px 0;
+        }
+        footer p {
+            margin: 5px 0;
+        }
+
+    </style>
+</head>
+<body>
+
+    <header class="academic-header">
+        <div class="container">
+            <h1>Universidad Nacional Rosario Castellanos</h1>
+            <div class="academic-details">
+                <p><strong>Nombre:</strong> Juan Guillermo Martínez Flores</p>
+                <p><strong>Materia:</strong> ADAPTACIÓN DE SISTEMAS DE DISTRIBUCIÓN ABIERTA</p>
+                <p><strong>Docente:</strong> Francisco Jacob Avila Camacho</p>
+                <p><strong>Actividad:</strong> Unidad 4. Foro de Reforzamiento</p>
+                <p><strong>Fecha de elaboración:</strong> 17 de octubre de 2025</p>
+            </div>
+        </div>
+    </header>
+
+    <main>
+        <div class="container">
+            <div class="card">
+                <div class="card-header"><h2>Introducción</h2></div>
+                <div class="card-body">
+                    <p>
+                        El presente documento digital e interactivo expone un análisis exhaustivo y una propuesta de solución tecnológica para el problema prototípico que enfrenta la agencia de viajes "Azteca Tours". Ante la necesidad de modernizar sus operaciones para competir en el mercado actual, la agencia se encuentra en una encrucijada: continuar con los costosos sistemas de distribución global (GDS) propietarios como Amadeus y Sabre, o aventurarse en la construcción de una plataforma a medida. Este análisis desglosa las funcionalidades clave de un GDS estándar, simula los desafíos técnicos que surgirían al replicarlas y propone un ecosistema de soluciones basado en tecnologías <strong>open source</strong> de nivel empresarial, específicamente del portafolio de Red Hat, para construir un sistema robusto, escalable y financieramente viable.
+                    </p>
+                </div>
+            </div>
+
+            <p class="transition-text">Para comprender la propuesta, primero debemos analizar el contexto del desafío.</p>
+
+            <div class="card">
+                <div class="card-header"><h2>El Problema Prototípico: Azteca Tours</h2></div>
+                <div class="card-body">
+                    <p>
+                        El grupo de amigos conformado por Andrés Morales, Ing. en Sistemas; Alejandra Mayer, Licenciada en Turismo y la Contadora Pública Artemisa Cortés, han unido sus experiencias para reforzar el Modelo de Negocios de la Agencia de Viajes Azteca Tours, esto con el propósito de reactivar las ventas de la agencia de viajes mencionada, ya que Mayer, asegura que su precario, pero hasta ahora sostenible negocio, tiene un alto potencial de venta en el ámbito de los servicios turísticos.
+                    </p>
+                    <p>
+                        Sin embargo; necesita de la ayuda y posible sociedad de sus amigos y excompañeros de la preparatoria para operarla bajo un sistema tecnológico, lo cual le ayudaría a tener mayor publicidad de sus promociones, mejor imagen para posicionarse en el mercado de la industria de los viajes, una mejor administración interna y externa, esto con la finalidad de explorar diversos tipos de software, que considera herramientas útiles para dichos propósitos, ya que los que ella domina son el Amadeus y Sabre, códigos eficientes, pero de un alto costo y en la etapa en que se encuentra actualmente Azteca Tours, un tanto joven, deduce que es un riesgo invertir en los ya mencionados software, porque la productividad reflejada en los ingresos, se podría ver rebasada por los gastos erogados y costos invertidos.
+                    </p>
+                    <p>
+                        Es entonces que la Contadora Cortés, ha guiado a la Licenciada Mayer bajo los siguientes planteamientos: a) hacer un balance de los recursos humanos, financieros y materiales actuales, b) calcular los gastos que generen la planeación y a su vez la ejecución de su modelo de negocios, c) clasificar los costos proyectados y d) pronosticar las ventas.
+                    </p>
+                    <p>
+                        En cuanto al apoyo brindado por Andrés Morales se refiere, el Ingeniero ha invitado a Mayer a llevar a cabo un análisis comparativo de los software Java, Oracle, Rezgo, Wordpress e Ibeacon, bajo el entendido que los cinco manejan código fuente, abierto sin costo, pero que el descargar cualquiera de ellos tiene un precio.
+                    </p>
+                    <p>
+                        Características generales y acorde al sector turístico, ventajas, desventajas de cada uno de los software, son elementos que en este momento se encuentra valorando el Ingeniero en Sistemas junto con la emprededora.
+                    </p>
+                </div>
+            </div>
+
+            <p class="transition-text">La evaluación de Andrés y las directrices de Artemisa conducen a una primera evaluación estratégica.</p>
+
+            <div class="card">
+                <div class="card-header"><h2>Análisis de Alternativas Iniciales</h2></div>
+                <div class="card-body">
+                    <p>
+                        Antes de proponer una solución final, es crucial analizar las alternativas iniciales que el Ing. Andrés Morales estaba considerando. Cada una presenta limitaciones significativas para el objetivo de construir un sistema de la envergadura de un GDS:
+                    </p>
+                    <ul>
+                        <li><strong>WordPress/Rezgo:</strong> Son excelentes para sitios web de cara al público y sistemas de reserva simples. Sin embargo, carecen de la arquitectura de backend robusta, la capacidad de cómputo y la transaccionalidad necesarias para manejar la complejidad de las integraciones con aerolíneas, la gestión de inventarios en tiempo real y la lógica de tarifas.</li>
+                        <li><strong>Ibeacon:</strong> Es una tecnología de proximidad basada en Bluetooth, útil para marketing en ubicaciones físicas (ej. aeropuertos u hoteles), pero no es relevante para el núcleo del sistema de reservas y distribución.</li>
+                        <li><strong>Oracle:</strong> Como sistema de base de datos, es extremadamente potente pero también representa un alto costo de licenciamiento, similar al problema que se intenta resolver con Amadeus/Sabre, contraviniendo el objetivo financiero.</li>
+                        <li><strong>Java:</strong> Es un lenguaje de programación, no una solución en sí misma. Es la base sobre la cual se puede construir, pero se necesita un ecosistema completo de herramientas (servidores de aplicaciones, contenedores, automatización) para crear una plataforma empresarial. La propuesta de Red Hat, de hecho, utiliza Java, pero dentro de un stack gestionado y cohesivo.</li>
+                    </ul>
+                </div>
+            </div>
+            
+            <p class="transition-text">Este análisis inicial clarifica el dilema central: la necesidad de equilibrar inversión y autonomía.</p>
+
+            <div class="card">
+                <div class="card-header"><h2>El Dilema: Costo vs. Control</h2></div>
+                <div class="card-body">
+                    <p>
+                        Las agencias de viajes como Azteca Tours enfrentan un desafío fundamental: los sistemas GDS propietarios son costosos y limitan la innovación, mientras que las soluciones a medida requieren una arquitectura robusta para ser viables.
+                    </p>
+                     <p style="color: var(--color-texto-secundario); font-size: 1rem; line-height: 1.7;">
+                        El siguiente gráfico ilustra este dilema. La barra 'GDS Propietario' muestra un alto costo de licenciamiento a cambio de un bajo control sobre la personalización y la innovación. En contraste, la barra 'Stack <strong>Open Source</strong>' representa una inversión inicial y de soporte más baja, pero otorga un control casi total sobre la plataforma, permitiendo a Azteca Tours adaptar la tecnología a sus necesidades específicas y futuras.
+                    </p>
+                    <div class="chart-container">
+                        <canvas id="costControlChart"></canvas>
+                    </div>
+                </div>
+            </div>
+
+            <p class="transition-text">A continuación, se desglosa cómo una solución <strong>open source</strong> puede abordar cada funcionalidad específica.</p>
+
+            <div class="card">
+                 <div class="card-header"><h2>Explorador de Soluciones Técnicas</h2></div>
+                 <div class="card-body">
+                    <div class="solutions-explorer-container">
+                        <div id="challenges-nav"></div>
+                        <div id="solution-display"></div>
+                    </div>
+                 </div>
+            </div>
+            
+             <p class="transition-text">La implementación de estas soluciones conforma un ecosistema tecnológico cohesivo y potente.</p>
+
+            <div class="card">
+                 <div class="card-header"><h2>Ecosistema Tecnológico Propuesto</h2></div>
+                 <div class="card-body">
+                     <p style="text-align: center; color: var(--color-texto-secundario); margin-bottom: 30px;">
+                        Cada desafío se resuelve con una herramienta especializada del ecosistema Red Hat, creando una solución integral que es más que la suma de sus partes. Haga clic en un elemento para ver la solución que aborda.
+                    </p>
+                    <div class="tech-stack-grid">
+                        <div class="tech-stack-item" data-target-id="0" style="cursor: pointer;">
+                            <h3>Red Hat OpenShift</h3>
+                            <p>Escalabilidad y Alta Disponibilidad</p>
+                            <p class="tech-stack-solution">Resuelve: Nivel Básico 1</p>
+                        </div>
+                        <div class="tech-stack-item" data-target-id="1" style="cursor: pointer;">
+                            <h3>Red Hat Data Grid</h3>
+                            <p>Rendimiento In-Memory</p>
+                            <p class="tech-stack-solution">Resuelve: Nivel Básico 2</p>
+                        </div>
+                        <div class="tech-stack-item" data-target-id="2" style="cursor: pointer;">
+                            <h3>Red Hat Enterprise Linux</h3>
+                            <p>Seguridad y Estabilidad</p>
+                            <p class="tech-stack-solution">Resuelve: Nivel Básico 3.1</p>
+                        </div>
+                        <div class="tech-stack-item" data-target-id="3" style="cursor: pointer;">
+                            <h3>Red Hat JBoss EAP</h3>
+                            <p>Gestión de Sesiones Stateful</p>
+                            <p class="tech-stack-solution">Resuelve: Nivel Básico 3.2</p>
+                        </div>
+                        <div class="tech-stack-item" data-target-id="4" style="cursor: pointer;">
+                            <h3>Red Hat Fuse</h3>
+                            <p>Integración Atómica de Procesos</p>
+                            <p class="tech-stack-solution">Resuelve: Nivel Básico 4.1</p>
+                        </div>
+                        <div class="tech-stack-item" data-target-id="5" style="cursor: pointer;">
+                            <h3>Red Hat Ansible</h3>
+                            <p>Automatización de Tareas</p>
+                            <p class="tech-stack-solution">Resuelve: Nivel Básico 4.2</p>
+                        </div>
+                        <div class="tech-stack-item" data-target-id="6" style="cursor: pointer;">
+                            <h3>Hardware + RHEL</h3>
+                            <p>Cómputo de Alto Rendimiento</p>
+                             <p class="tech-stack-solution">Resuelve: Nivel Tarifas 1.1</p>
+                        </div>
+                        <div class="tech-stack-item" data-target-id="7" style="cursor: pointer;">
+                            <h3>Red Hat 3scale API</h3>
+                            <p>Gestión Segura de APIs</p>
+                             <p class="tech-stack-solution">Resuelve: Nivel Tarifas 1.2</p>
+                        </div>
+                    </div>
+                 </div>
+            </div>
+
+            <div class="card">
+                 <div class="card-header"><h2>Conclusión</h2></div>
+                 <div class="card-body">
+                    <p>
+                         La viabilidad de construir una plataforma de viajes de alto rendimiento sobre un ecosistema <strong>open source</strong> queda demostrada a lo largo de este análisis. La transición de un modelo de licenciamiento restrictivo a uno de propiedad tecnológica no solo representa un ahorro significativo, sino que posiciona a "Azteca Tours" en un camino de agilidad e innovación. Al adoptar herramientas como OpenShift, Ansible y JBoss EAP, la agencia puede mitigar los riesgos técnicos de disponibilidad, seguridad y rendimiento.
+                    </p>
+                    <p>
+                        Respondiendo a las directrices de la C.P. Artemisa Cortés, este enfoque impacta directamente en la rentabilidad. Si bien existe un costo inicial de desarrollo, el <strong>Costo Total de Propiedad (TCO)</strong> a largo plazo es drásticamente menor al eliminar las comisiones por reserva o por asiento de los GDS tradicionales. Esto permite un pronóstico de ventas más claro y un margen de ganancia superior, asegurando la sostenibilidad financiera que buscaba el equipo. La conclusión es clara: una arquitectura bien planificada y soportada por un socio tecnológico robusto como Red Hat permite a las empresas emergentes competir eficazmente, transformando la tecnología de un centro de costos a un verdadero habilitador de negocio.
+                    </p>
+                 </div>
+            </div>
+
+            <div class="card">
+                <div class="card-header"><h2>Referencias</h2></div>
+                <div class="card-body">
+                    <ul class="references-list">
+                        <li>
+                            Tourism Innovation Consulting. (2020, 11 de mayo). <strong>Amadeus Connect - Nivel Básico #1: Introducción al Sistema</strong>. YouTube. <a href="https://www.youtube.com/watch?v=Jet9ck7u3to" target="_blank">https://www.youtube.com/watch?v=Jet9ck7u3to</a>
+                        </li>
+                        <li>
+                            Tourism Innovation Consulting. (2020, 18 de mayo). <strong>Amadeus Connect - Nivel Básico #2: Codificación y Decodificación</strong>. YouTube. <a href="https://www.youtube.com/watch?v=kdvOA6zLqEs" target="_blank">https://www.youtube.com/watch?v=kdvOA6zLqEs</a>
+                        </li>
+                        <li>
+                            Tourism Innovation Consulting. (2020, 18 de mayo). <strong>Amadeus Connect - Nivel Básico #3-2: Disponibilidad Aérea en Modo Comando</strong>. YouTube. <a href="https://www.youtube.com/watch?v=VOXqgDgtEvw" target="_blank">https://www.youtube.com/watch?v=VOXqgDgtEvw</a>
+                        </li>
+                        <li>
+                            Tourism Innovation Consulting. (2020, 16 de junio). <strong>Amadeus Connect - Nivel Básico #4-1: Reserva en Modo Gráfico</strong>. YouTube. <a href="https://www.youtube.com/watch?v=cw0mKdZWB6s&t=12s" target="_blank">https://www.youtube.com/watch?v=cw0mKdZWB6s&t=12s</a>
+                        </li>
+                        <li>
+                            Tourism Innovation Consulting. (2020, 18 de mayo). <strong>Amadeus Connect - Nivel Básico #3-2: Disponibilidad Aérea en Modo Comando</strong>. YouTube. <a href="https://www.youtube.com/watch?v=VOXqgDgtEvw" target="_blank">https://www.youtube.com/watch?v=VOXqgDgtEvw</a> (Usado también para Nivel Básico No. 3.1, Nivel Básico No. 4.2, Nivel Tarifas No. 1-1, Nivel Tarifas No. 1-2 como el URL provisto era el mismo).
+                        </li>
+                    </ul>
+                </div>
+            </div>
+
+        </div>
+    </main>
+
+    <footer>
+        <div class="container">
+            <h2>AZTECA TOURS</h2>
+            <p>Otro modo de ser humano y libre. Otro modo de viajar.</p>
+            <p>&copy; 2025 Azteca Tours. Todos los derechos reservados.</p>
+        </div>
+    </footer>
+
+    <script>
+        const solutionsData = [
+            {
+                id: 0,
+                title: 'Nivel Básico No. 1. Introducción al sistema.',
+                analisis: 'La plataforma GDS es un SaaS global con alta disponibilidad (HA) y modos de producción/entrenamiento.',
+                problema: 'La solución inicial de Azteca Tours, desplegada en una sola VM, sufre caídas en horas pico y carece de alta disponibilidad.',
+                solucion: '<strong>Solución: Red Hat OpenShift (ROSA)</strong><br>Migrar la arquitectura a microservicios en OpenShift (Kubernetes) para habilitar el autoescalado, garantizando una disponibilidad del 99.99% y replicando la fiabilidad de Amadeus.'
+            },
+            {
+                id: 1,
+                title: 'Nivel Básico No. 2. Codificación y Decodificación.',
+                analisis: 'El sistema depende de una base de datos de consulta instantánea para codificar (Lima -> LIM) y decodificar aeropuertos/ciudades.',
+                problema: 'La base de datos PostgreSQL de la agencia es muy lenta (3-5 segundos) para las búsquedas, frustrando al agente.',
+                solucion: '<strong>Solución: Red Hat Data Grid (Infinispan)</strong><br>Implementar Data Grid como una capa de caché distribuida in-memory para almacenar los códigos IATA, reduciendo la latencia de búsqueda a milisegundos.'
+            },
+            {
+                id: 2,
+                title: 'Nivel Básico No. 3.1. Disponibilidad Aérea en Modo gráfico.',
+                analisis: 'Una Interfaz Gráfica de Usuario (GUI) permite buscar vuelos visualmente con formularios y botones.',
+                problema: 'El "Modo Gráfico" (Wordpress) es vulnerable a bots (scrapers) que consumen la cuota de API de la agencia con búsquedas masivas.',
+                solucion: '<strong>Solución: Red Hat Enterprise Linux (RHEL)</strong><br>Implementar RHEL con perfiles SELinux personalizados para aislar Wordpress y configurar rate-limiting a nivel de firewall para proteger el endpoint de búsquedas.'
+            },
+            {
+                id: 3,
+                title: 'Nivel Básico No. 3.2. Disponibilidad Aérea en Modo de Comando.',
+                analisis: 'La terminal de comandos (modo críptico) mantiene el contexto de la búsqueda del usuario en una sesión stateful.',
+                problema: 'La terminal web de la agencia (con WebSockets) es stateless; si la página se refresca, el agente pierde toda su búsqueda.',
+                solucion: '<strong>Solución: Red Hat JBoss EAP</strong><br>Desplegar el gateway de WebSockets en JBoss EAP, configurando la gestión de sesiones stateful para que las sesiones de comando sean persistentes y no se pierdan.'
+            },
+            {
+                id: 4,
+                title: 'Nivel Básico No. 4.1. Reserva en Modo Gráfico.',
+                analisis: 'Para crear una reserva (PNR) se requieren 5 elementos obligatorios que se guardan en una sola transacción.',
+                problema: 'El proceso de envío de los 5 elementos a veces falla a la mitad, creando "PNRs fantasma" (reservas incompletas).',
+                solucion: '<strong>Solución: Red Hat Fuse (Apache Camel)</strong><br>Usar Fuse para orquestar el proceso. Se crea una ruta que garantiza que los 5 elementos se envíen de forma atómica (transaccional) o se revierta (rollback) si algún paso falla.'
+            },
+            {
+                id: 5,
+                title: 'Nivel Básico No. 4.2. Reserva en Modo Comando.',
+                analisis: 'El modo comando es rápido para reservar asientos (`SS1U1`), pero requiere más pasos manuales para completar la reserva.',
+                problema: 'Los agentes cometen errores al olvidar agregar manualmente los 4 elementos restantes (Contacto, RF, TKTL) después del comando inicial.',
+                solucion: '<strong>Solución: Red Hat Ansible Automation Platform</strong><br>Crear un Playbook de Ansible que automatice la secuencia completa. El agente solo ejecuta el comando inicial y Ansible completa el resto programáticamente.'
+            },
+            {
+                id: 6,
+                title: 'Nivel Tarifas No. 1-1: Introducción más Cotización Informativa en Modo Críptico.',
+                analisis: 'Un comando críptico llama a un motor de precios complejo para calcular la tarifa e impuestos de un itinerario.',
+                problema: 'El motor de tarifas <strong>open source</strong> encontrado es un binario que solo corre en Linux y consume muchísima CPU.',
+                solucion: '<strong>Solución: Hardware Certificado + RHEL</strong><br>Adquirir un servidor certificado por Red Hat e instalar RHEL. Optimizar el kernel del sistema operativo para cómputo de alto rendimiento y ejecutar de forma estable el motor de cotización.'
+            },
+            {
+                id: 7,
+                title: 'Nivel Tarifas No. 1-2: Cotización informativa en Modo Gráfico.',
+                analisis: 'La GUI permite al usuario hacer clic en un botón "Cotizar" para ver el precio calculado por el motor de tarifas.',
+                problema: 'El "Modo Gráfico" (Wordpress) necesita conectarse al motor de tarifas, pero la conexión es insegura y no está gestionada.',
+                solucion: '<strong>Solución: Red Hat 3scale API Management</strong><br>Exponer el motor de cotización como una API RESTful segura. 3scale actúa como un gateway que recibe las solicitudes y aplica políticas de seguridad y control de acceso.'
+            }
+        ];
+
+        document.addEventListener('DOMContentLoaded', () => {
+            const challengesNav = document.getElementById('challenges-nav');
+            const solutionDisplay = document.getElementById('solution-display');
+            
+            let currentCategory = '';
+            solutionsData.forEach(item => {
+                const category = item.title.startsWith('Nivel Básico') ? 'Nivel Básico' : 'Nivel de Tarifas';
+
+                if (category !== currentCategory) {
+                    const heading = document.createElement('h3');
+                    heading.textContent = category;
+                    heading.className = 'category-heading';
+                    challengesNav.appendChild(heading);
+                    currentCategory = category;
+                }
+
+                const button = document.createElement('button');
+                button.textContent = item.title;
+                button.dataset.id = item.id;
+                challengesNav.appendChild(button);
+            });
+
+            function updateSolutionView(id) {
+                const data = solutionsData.find(item => item.id == id);
+                if (!data) return;
+
+                solutionDisplay.innerHTML = `
+                    <h3>${data.title}</h3>
+                    <div style="margin-top: 20px;">
+                        <div>
+                            <h4>Análisis Funcional (Amadeus)</h4>
+                            <p>${data.analisis}</p>
+                        </div>
+                        <div style="margin-top: 20px;">
+                            <h4>Problema Prototípico (Azteca Tours)</h4>
+                            <p>${data.problema}</p>
+                        </div>
+                        <div style="margin-top: 20px; padding-top: 20px; border-top: 1px solid #eee;">
+                             <h4>Solución Hipotética (<strong>Open Source</strong>)</h4>
+                            <p style="color: var(--color-texto-principal);">${data.solucion}</p>
+                        </div>
+                    </div>
+                `;
+                
+                solutionDisplay.classList.remove('solution-fade-in');
+                void solutionDisplay.offsetWidth; 
+                solutionDisplay.classList.add('solution-fade-in');
+
+                document.querySelectorAll('#challenges-nav button').forEach(btn => {
+                    btn.classList.remove('active-tab');
+                    if (btn.dataset.id == id) {
+                        btn.classList.add('active-tab');
+                    }
+                });
+            }
+
+            challengesNav.addEventListener('click', (e) => {
+                if (e.target.tagName === 'BUTTON') {
+                    updateSolutionView(e.target.dataset.id);
+                }
+            });
+
+            updateSolutionView(0);
+
+            document.querySelectorAll('.tech-stack-item').forEach(item => {
+                item.addEventListener('click', () => {
+                    const targetId = item.dataset.targetId;
+                    if (targetId) {
+                        updateSolutionView(targetId);
+                        const explorer = document.querySelector('.solutions-explorer-container');
+                        explorer.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                    }
+                });
+            });
+
+            const ctx = document.getElementById('costControlChart').getContext('2d');
+            Chart.defaults.font.family = "'Noto Sans', sans-serif";
+            new Chart(ctx, {
+                type: 'bar',
+                data: {
+                    labels: ['Costo de Licenciamiento', 'Control e Innovación'],
+                    datasets: [{
+                        label: 'GDS Propietario (ej. Amadeus)',
+                        data: [90, 20],
+                        backgroundColor: 'rgba(188, 149, 92, 0.7)',
+                        borderColor: 'rgba(188, 149, 92, 1)',
+                        borderWidth: 1
+                    }, {
+                        label: 'Stack <strong>Open Source</strong> (Red Hat)',
+                        data: [30, 95],
+                        backgroundColor: 'rgba(159, 34, 65, 0.7)',
+                        borderColor: 'rgba(159, 34, 65, 1)',
+                        borderWidth: 1
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            max: 100,
+                            ticks: {
+                                color: 'var(--color-texto-secundario)',
+                                callback: function(value) {
+                                    if (value === 0) return 'Bajo';
+                                    if (value === 50) return 'Medio';
+                                    if (value === 100) return 'Alto';
+                                    return null;
+                                }
+                            }
+                        },
+                        x: {
+                             ticks: { color: 'var(--color-texto-secundario)' }
+                        }
+                    },
+                    plugins: {
+                        title: {
+                            display: false
+                        },
+                         legend: {
+                            labels: { color: 'var(--color-texto-principal)' }
+                        },
+                        tooltip: {
+                            callbacks: {
+                                label: function(context) {
+                                    let label = context.dataset.label || '';
+                                    if (label) {
+                                        label += ': ';
+                                    }
+                                    let value = context.parsed.y;
+                                    if (value > 75) label += 'Muy Alto';
+                                    else if (value > 50) label += 'Alto';
+                                    else if (value > 25) label += 'Moderado';
+                                    else label += 'Bajo';
+                                    return label;
+                                }
+                            }
+                        }
+                    }
+                }
+            });
+        });
+    </script>
+</body>
+</html>
+
